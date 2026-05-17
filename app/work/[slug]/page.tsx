@@ -3,10 +3,11 @@ import path from "path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import CaseStudyLayout, {
   type CaseStudyFrontmatter,
 } from "@/components/case-study/CaseStudyLayout";
-import Stat from "@/components/case-study/Stat";
+import { caseStudyMdxComponents } from "@/components/case-study/mdxComponents";
 
 interface Props {
   params: { slug: string };
@@ -24,8 +25,13 @@ async function readCaseStudy(slug: string) {
   }
   const { content, frontmatter } = await compileMDX<CaseStudyFrontmatter>({
     source,
-    components: { Stat },
-    options: { parseFrontmatter: true },
+    components: caseStudyMdxComponents,
+    options: {
+      parseFrontmatter: true,
+      mdxOptions: {
+        remarkPlugins: [remarkGfm],
+      },
+    },
   });
   return { content, frontmatter };
 }
