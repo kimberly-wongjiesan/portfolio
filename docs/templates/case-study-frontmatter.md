@@ -13,28 +13,75 @@ The schema is parsed by `next-mdx-remote`'s `parseFrontmatter` option and typed 
 Display title — used in the hero block on the case study page and as the `<title>` in HTML.
 
 ```yaml
-title: "TJC: 6 個月從 0 跑到 NT$1.17M"
+title: "TJC:6 個月從 0 跑到 NT$1.17M"
 ```
 
 Mirror the title style of other case studies: concrete, includes a number where possible, mixes 中英 freely.
 
 ### `meta` (string)
 
-Role / tags / year, separated by ` · ` (space-bullet-space). Used both in the card on the home page and in the hero block on the case study page. Should match the `CaseStudyCard` `meta` prop format.
+Role + year, separated by ` · ` (space-bullet-space). Rendered as small uppercase tabular-num text in the hero, above the title. Keep it concise — tags belong in the `tags` array, not here.
 
 ```yaml
-meta: "Founder · GTM · Funnel Ops · 2024"
+meta: "Co-founder · P&L Owner · 2024"
 ```
 
 ### `summary` (string)
 
-One-line teaser — used on the home page Featured Work card. Aim for ≤ 80 characters so it fits visually on one line at desktop width.
+One-line teaser — used on the home page Featured Work card and as the page's HTML meta description. Aim for ≤ 100 characters so it fits visually on one line at desktop width.
 
 ```yaml
-summary: "建立 niche 健康服務,89 個付費用戶,trial-to-purchase 從 18% 拉到 54%。"
+summary: "Co-founded 到府按摩服務。4 週內 pivot ICP 與 entry experience,6 個月 ship 出 89 個付費客戶。"
 ```
 
-This is the card-teaser version of the TL;DR. Often a tightened version of the same sentence.
+This is the card-teaser version of the TL;DR — often a tightened version of the same sentence.
+
+---
+
+## Optional fields
+
+### `heroMetrics` (array of `{ value, label }`)
+
+Up to **three** big-number callouts rendered as a responsive grid below the title. On mobile they stack; on `sm+` they sit side-by-side. Anything beyond the first three is ignored by the layout.
+
+```yaml
+heroMetrics:
+  - value: "NT$1.17M"
+    label: "6 個月營收"
+  - value: "+36pp"
+    label: "Trial-to-purchase 提升"
+  - value: "-41%"
+    label: "CAC via referral"
+```
+
+- `value` (string) — the number to display large. Tabular numerals are applied automatically.
+- `label` (string) — caption below the number. Short, no trailing period.
+
+The same `<Stat />` component is also available inline in the MDX body for one-off callouts mid-paragraph — those default to a larger `size="lg"` and stand alone, not in a grid.
+
+### `tags` (array of strings)
+
+Free-form tags for future `/work` filtering. Not rendered anywhere yet.
+
+```yaml
+tags: ["0→1", "GTM", "Funnel Optimization", "Automation"]
+```
+
+### `featured` (boolean, default `false`)
+
+Marks a case study for prominent placement on the home page or `/work` index. Not yet consumed by any view (home page Featured Work list is hardcoded until Session 2c).
+
+```yaml
+featured: true
+```
+
+### `slug` (string)
+
+Optional explicit slug. Normally redundant — the slug is derived from the filename (`tjc.mdx` → `/work/tjc`). Include it when the filename and intended URL diverge, or for self-documentation inside the frontmatter.
+
+```yaml
+slug: "tjc"
+```
 
 ### `date` (string, ISO date)
 
@@ -46,34 +93,15 @@ date: "2024-12-31"
 
 Keep the quotes — unquoted YAML date types behave inconsistently across parsers.
 
----
-
-## Optional fields
-
-### `hero` (object)
-
-The single big-number callout in the hero block. Omit if the case study has no clean headline number.
-
-```yaml
-hero:
-  number: "NT$1.17M"
-  label: "revenue in 6 months"
-```
-
-- `hero.number` (string) — the number to display large. Tabular numerals are applied automatically.
-- `hero.label` (string) — caption below, lowercase, no period.
-
-Only one hero `<Stat />` per case study. Pick the strongest. Other numbers go inline as `<Stat />` components in the body or as plain text.
-
 ### `draft` (boolean, default `false`)
 
-If `true`, the file is still picked up by `generateStaticParams` (subject to future change) but signals to the author that the content is not ready. Use during writing.
+Signals that the content is not ready. Authoring convention only — runtime filtering is not yet wired.
 
 ```yaml
 draft: true
 ```
 
-> NOTE: Draft filtering is not yet wired in `generateStaticParams`. Currently every `.mdx` in `content/work/` (except files prefixed with `_`) is built. Use the `_` prefix for true drafts: `_tjc-wip.mdx` will not be built.
+> NOTE: `draft: true` is not currently enforced by `generateStaticParams`. Every `.mdx` in `content/work/` (except files prefixed with `_`) is built. For true WIP, rename to `_tjc-wip.mdx`.
 
 ### `order` (number)
 
@@ -89,13 +117,20 @@ order: 1
 
 ```yaml
 ---
-title: "TJC: 6 個月從 0 跑到 NT$1.17M"
-meta: "Founder · GTM · Funnel Ops · 2024"
-summary: "建立 niche 健康服務,89 個付費用戶,trial-to-purchase 從 18% 拉到 54%。"
+title: "TJC:6 個月從 0 跑到 NT$1.17M"
+slug: "tjc"
+meta: "Co-founder · P&L Owner · 2024"
+summary: "Co-founded 到府按摩服務。4 週內 pivot ICP 與 entry experience,6 個月 ship 出 89 個付費客戶。"
+tags: ["0→1", "GTM", "Funnel Optimization", "Automation"]
+heroMetrics:
+  - value: "NT$1.17M"
+    label: "6 個月營收"
+  - value: "+36pp"
+    label: "Trial-to-purchase 提升"
+  - value: "-41%"
+    label: "CAC via referral"
+featured: true
 date: "2024-12-31"
-hero:
-  number: "NT$1.17M"
-  label: "revenue in 6 months"
 order: 1
 ---
 ```

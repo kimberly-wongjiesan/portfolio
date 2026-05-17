@@ -5,13 +5,16 @@ export interface CaseStudyFrontmatter {
   title: string;
   meta: string;
   summary?: string;
+  slug?: string;
   date?: string;
   draft?: boolean;
   order?: number;
-  hero?: {
-    number: string;
+  featured?: boolean;
+  tags?: string[];
+  heroMetrics?: Array<{
+    value: string;
     label: string;
-  };
+  }>;
 }
 
 interface CaseStudyLayoutProps {
@@ -23,6 +26,8 @@ export default function CaseStudyLayout({
   frontmatter,
   children,
 }: CaseStudyLayoutProps) {
+  const metrics = frontmatter.heroMetrics ?? [];
+
   return (
     <article className="mx-auto max-w-3xl px-6">
       <Link
@@ -39,15 +44,21 @@ export default function CaseStudyLayout({
         <h1 className="mb-12 text-balance text-4xl font-medium leading-tight tracking-tight text-foreground md:text-6xl">
           {frontmatter.title}
         </h1>
-        {frontmatter.hero && (
-          <Stat
-            value={frontmatter.hero.number}
-            label={frontmatter.hero.label}
-          />
+        {metrics.length > 0 && (
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
+            {metrics.slice(0, 3).map((metric) => (
+              <Stat
+                key={`${metric.value}-${metric.label}`}
+                value={metric.value}
+                label={metric.label}
+                size="md"
+              />
+            ))}
+          </div>
         )}
       </header>
 
-      <div className="space-y-6 pb-24 text-base leading-relaxed text-foreground-secondary md:text-lg">
+      <div className="pb-24 text-base leading-relaxed text-foreground-secondary md:text-lg">
         {children}
       </div>
     </article>
