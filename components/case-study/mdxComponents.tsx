@@ -4,6 +4,9 @@
    add image optimization. */
 
 import type { ComponentPropsWithoutRef } from "react";
+import FunnelImprovement from "./FunnelImprovement";
+import PivotTimeline from "./PivotTimeline";
+import PullQuote from "./PullQuote";
 import Stat from "./Stat";
 
 function MdxImg({
@@ -23,6 +26,9 @@ function MdxImg({
 
 export const caseStudyMdxComponents = {
   Stat,
+  PullQuote,
+  FunnelImprovement,
+  PivotTimeline,
 
   h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2
