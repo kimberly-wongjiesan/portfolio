@@ -4,63 +4,87 @@ Current sprint. Updated at end of every Claude Code session.
 
 ## Now
 
-**Session 2c — Home cards from frontmatter + card UX** (2026-05-18, complete)
+**Session 2d — Sage accent, redesigned cards, TJC viz components** (2026-05-18, complete)
 
 Shipped:
 
-- `lib/case-studies.ts` — new helper. `listFeaturedCaseStudies()` scans `content/work/*.mdx` (skips `_`-prefix), reads frontmatter via `compileMDX({ parseFrontmatter: true })`, filters `featured === true && !draft`, sorts by `order` ascending. Returns typed `CaseStudySummary[]` (every `CaseStudyFrontmatter` field plus `slug`)
-- `app/page.tsx` — Home is now an async server component. Featured Work section maps over `listFeaturedCaseStudies()`. Hardcoded card data deleted. Hero and About teaser unchanged
-- `components/case-study/CaseStudyCard.tsx` redesigned:
-  - "Read case study →" CTA at bottom (`text-sm`, `foreground-secondary` default → `foreground` on hover)
-  - Right arrow translates `group-hover:translate-x-0.5` (2 px nudge)
-  - Whole-card hover bg: `-mx-4 px-4 rounded-lg hover:bg-neutral-50/60` — bg extends 16 px past content edge so it reads as a wrapping affordance, not a tight rectangle
-  - Title underline-on-hover removed (single hover signal: bg + arrow)
-  - Border-t separator retained
-- `content/work/tjc.mdx`:
-  - `title` typo fixed: `"TJC:6 個月..."` → `"TJC: 6 個月..."` (space after colon). Home card + case study hero both auto-update via frontmatter
-- `content/work/nthu-ai-workflow.mdx` (new stub):
-  - Frontmatter only — `meta: "Operations · 2023–2024"`, `summary` preserved from previous hardcoded home card, `tags: ["AI Automation", "Operations", "Process Design"]`, `featured: true`, `order: 2`
-  - Body: `_Case study coming soon._`
-  - Allows the home page to render dynamically without a "missing data" code path
+- **Theme.** `tailwind.config.ts` gains `sage.50/300/500/700` palette (`#F4F7F2 / #A8BFA8 / #6B8E70 / #4F6F55`). CLAUDE.md revised: one accent color allowed, "Custom animations beyond Tailwind transitions" relaxed to also permit Framer Motion behind ADR, "Apple-blue" dropped from Never list (sage is the only accent, so it's moot)
+- **ADR-0002** (`docs/adr/0002-allow-accent-color-and-inline-viz.md`): documents the revision, alternatives considered (saturated accent / secondary accent / keep austere), positive + negative consequences
+- **CaseStudyCard redesign** (home page Featured Work):
+  - White bg + `border border-neutral-200` (full 1 px) + `border-l-[3px] border-l-sage-500` (sage accent stripe)
+  - `rounded-lg`, `p-5 sm:p-6`, layout: meta → title → summary → CTA at bottom
+  - CTA: `Read case study →` in `text-sm font-medium text-foreground`
+  - Hover: `bg-sage-50`, border-left brightens to `sage-700` (color shift, not width — avoids layout shift), arrow `group-hover:translate-x-1`, title `group-hover:underline underline-offset-4`
+  - Border-t separator dropped; cards now visually distinct enough. Home page wrapper switched to `space-y-4`
+- **Hero stat block** (`CaseStudyLayout` + `Stat`):
+  - Numbers now `text-5xl md:text-6xl font-semibold` (was `text-3xl sm:text-4xl md:text-5xl font-medium`) — read as headline metrics, not metadata chips
+  - Label `mt-2 text-sm text-neutral-500`
+  - Each stat cell wraps in `group`; number gets `transition-colors group-hover:text-sage-700` (subtle hover affordance per stat)
+  - 3-up grid: `sm:divide-x sm:divide-neutral-200` with each cell `sm:px-8 sm:first:pl-0 sm:last:pr-0` — vertical dividers between stats on `sm+`, stacked on mobile with `gap-10`
+- **Three new MDX viz components** in `components/case-study/`, all registered in `mdxComponents.tsx`:
+  - `PullQuote`: large italic editorial text (`text-2xl md:text-3xl`, `text-neutral-900`, `leading-relaxed`, `max-w-2xl mx-auto`), decorative sage `&ldquo;` glyph absolutely-positioned top-left, optional em-dash attribution
+  - `FunnelImprovement`: white card with neutral-200 border, two horizontal bars (h-3, rounded, bg-neutral-100 background, fill neutral-300 for "before" / sage-500 for "after"), value % on right, footer caption with metric + delta badge (sage-50 bg, sage-700 text)
+  - `PivotTimeline`: dual-DOM responsive (mobile vertical `sm:hidden`, desktop horizontal `hidden sm:flex`). Each step: 10 px dot (sage-500 if `accent: true`, else neutral-400), label/title/brief stack, connector line between dots
+- **TJC MDX integration** (`content/work/tjc.mdx`): 5 insertions at the points specified in the spec body:
+  - `<PivotTimeline>` immediately after `## The Pivot(Week 1–4)`, before `### Week 1–2`
+  - `<PullQuote>` after Week 3 section, before `### Week 4`
+  - `<FunnelImprovement>` inside `### 1. Funnel`, before existing prose
+  - `<PullQuote>` before `## The non-obvious friction`
+  - `<PullQuote>` before `## Insights`
+  - (Note: spec acceptance criteria says "4 PullQuotes"; spec insertion list shows 3. I followed the explicit insertion list. Flag if you wanted 4.)
+- **Critical bug fix discovered + resolved**: `next-mdx-remote`'s `compileMDX` defaults to `blockJS: true`, which runs a `removeJavaScriptExpressions` remark plugin that silently strips ALL `{...}` JSX expression props. PivotTimeline received `{}` instead of `{ steps: [...] }` and crashed. Resolved by passing `blockJS: false` to compileMDX options in `app/work/[slug]/page.tsx`. `blockDangerousJS` remains on (still blocks dangerous calls). Documented inline in the route as a comment + here. We own all MDX content in this repo, so the security relaxation is acceptable.
 
 Verified:
 
 - `npm run lint` clean
-- `npm run build` clean — `/work/[slug]` now pre-renders both `tjc` and `nthu-ai-workflow`
-- Home renders both cards from frontmatter (curl-verified):
-  - TJC title: `TJC: 6 個月從 0 跑到 NT$1.17M` ✓ (space present)
-  - TJC meta: `Co-founder · P&L Owner · 2024` ✓ (matches case study hero exactly)
-  - NTHU title: `Productizing AI Workflows for a Student Org` ✓
-  - NTHU meta: `Operations · 2023–2024` ✓
-- Both cards carry CTA, hover bg class, arrow translate class, `rounded-lg`
-- Card hrefs route correctly: `/work/tjc` and `/work/nthu-ai-workflow` both 200
-- `/work/nthu-ai-workflow` stub renders title + "Case study coming soon" body without errors (hero metrics block omitted gracefully — `CaseStudyLayout` already conditional on `metrics.length > 0`)
+- `npm run build` clean — `/work/tjc` and `/work/nthu-ai-workflow` pre-render as SSG
+- `/work/tjc` returns 200 (~77 KB HTML, up from ~60 KB — added components)
+- 3 `<PullQuote>` rendered with sage `&ldquo;` glyph
+- `<PivotTimeline>` renders 4 dots × 2 DOMs (8 dot elements in HTML + RSC payload); accent dots correctly use `bg-sage-500`, non-accent use `bg-neutral-400`
+- `<FunnelImprovement>` renders both bars (neutral-300 + sage-500), delta badge "+36pp" in sage-50/sage-700
+- Hero stats render at `text-5xl md:text-6xl font-semibold` with sage hover class + tabular-nums + dividers between cells
+- Home cards (TJC + NTHU): `border-l-[3px] border-l-sage-500` + `hover:bg-sage-50 hover:border-l-sage-700`, arrow `group-hover:translate-x-1`, CTA × 2
+- Card child order: meta → h3 title → summary → CTA span — matches spec
+- `/` and `/work/nthu-ai-workflow` still 200
 
-Skipped (out of Session 2c scope):
+Skipped (out of session scope):
 
-- NTHU case study content — Session 3
-- `/work` index page — Session 3+
-- Tags display on home card or case study page — schema stores them, no view yet
-- Hero metric typography refinement — separate polish session
-- Filtering / sorting UI — beyond MVP
+- NTHU AI workflow body — Session 3
+- Image optimization (`next/image` + dimension manifest) — separate polish
+- Animation library (Framer Motion) — ADR 0002 allows behind future ADR; not installed
+- /work index page — Session 3+
+- Tags display anywhere — schema field still unused
 
 Decisions to review:
 
-- **`meta` for NTHU stub: `"Operations · 2023–2024"`.** Following the spec's `role · period` rule strictly. The previous hardcoded display was `"Operations · AI Automation · 2023–2024"` (mixed role + tag). "AI Automation" moved to `tags` instead, per spec ("do not concat tags into the meta"). **Caveat:** "Operations" is my guess at your role title — change one word in the stub frontmatter to your real title (e.g. "Operations Lead", "AI Lead") whenever you author the real case study. The home card will auto-update.
-- **TJC `meta` left as `"Co-founder · P&L Owner · 2024"`.** Spec offered the chance to expand to "Co-founder · GTM · Funnel Ops" — I kept the original. "Co-founder · P&L Owner" already signals ownership; GTM and Funnel Ops show up in the body section headings. Flag if you want the expansion
-- **Helper uses `compileMDX` for frontmatter-only listing.** Wasteful (also compiles MDX body, then discards). For 2 files at build time this is negligible (~100 ms). Alternative was adding `gray-matter` as a dep — rejected because CLAUDE.md gates new libs behind ADRs and the perf benefit is invisible at our scale. Revisit if we ever hit ~20+ case studies
-- **Hover bg `-mx-4 px-4`** extends the card 16 px past content edges. On mobile (375 px content column ≈ 327 px) the bg extends almost to page edges but doesn't touch them. If it feels too wide on mobile, drop to `-mx-3 px-3` (12 px) or `-mx-2 px-2` (8 px)
-- **`bg-neutral-50/60`** is `#fafafa` at 60 % alpha. The 40 % alternative (`bg-neutral-50/40`) is even fainter — switch one digit if 60 reads as too strong
-- **Stub uses `_Case study coming soon._`** (italic via markdown underscores) — minimal but renders through the typography overrides as `<em>`. If you want it less prominent visually, add `draft: true` to the stub frontmatter — currently `draft: true` does **not** affect build inclusion (the runtime filter only checks `featured && !draft` in the home listing helper, not in route generation). Drafts would still get a public URL via `generateStaticParams`. Flag if you want me to wire `draft` filtering into the route too
+- **`blockJS: false` on compileMDX.** Documented inline; the original `next-mdx-remote` security default is for projects that ingest external MDX. We author our own, so relaxing this is safe. `blockDangerousJS` stays on. Flag if you ever plan to render user-supplied MDX
+- **Card border-left: color shift instead of width thickening** (sage-500 → sage-700 on hover). Spec offered either; I picked color to avoid 1 px layout shift on every hover
+- **Arrow nudge: `translate-x-1` (4 px), not 2 px.** Spec wrote both "2-3px" (in prose) and `translate-x-1` (in code example) — I followed the literal class. Switch to `translate-x-0.5` (2 px) if it feels too jumpy
+- **Card layout: meta first, then title.** Spec explicit: "meta → title → summary → CTA". Reversed from Session 2c (title-first). Worth a visual gut-check: does leading with `CO-FOUNDER · P&L OWNER · 2024` read as anchor-then-headline, or as label-soup?
+- **Stat `lg` variant unchanged.** Spec only addressed hero (`md` size). Inline `<Stat>` callouts inside MDX bodies still use `text-5xl md:text-7xl font-medium`. Hover sage applied only on `md` (hero). Flag if you want lg to also get headline weight or sage hover
+- **PullQuote serif feel.** Used plain Inter italic for the body; sage `&ldquo;` glyph in Inter (not serif). Spec said "keep Inter, but italic for editorial feel". Going against a serif curly quote — Inter italic with sage glyph reads clean but less "editorial-typography-y". Switch the quote glyph to a serif font (`font-serif` Tailwind utility, falls back to system Times) if it feels too neutral
+- **PivotTimeline two-DOM responsive.** Mobile `sm:hidden` + Desktop `hidden sm:flex`. Screen readers using `display: none` skip the hidden one — only one list is announced per viewport. SEO sees both DOMs in the static HTML; semantically duplicate but Google should handle (same content, alt layouts). Worth flagging
+- **PivotTimeline transition point: `sm:` breakpoint** (640 px). The horizontal 4-column layout starts at 640 px width and works comfortably from there to desktop. Below 640 px it stacks. If you find the horizontal version cramped on tablets, bump to `md:` (768 px)
+- **Card border-left thickness 3 px.** Spec asked 3 or 4 — kept at 3. Bumping to 4 makes the stripe more dominant; 3 is the more restrained read. Flag if you want it bolder
 
 Not yet verified (Kimberly to confirm visually):
 
-- Card hover at 375 / 768 / 1440 — does the faint bg shift feel like a click affordance or just noise?
-- Arrow nudge (2 px) — barely-perceptible by design. Confirm it reads as motion, not as a glitch
-- Stub page `/work/nthu-ai-workflow` — hero with no metrics + a single italic line of body. The page is functional but visually minimal. Acceptable as placeholder
-- Card meta line in `tabular-nums` — year digits should align consistently across both cards
+- The full TJC page at 375 / 768 / 1440 with all new components — class strings + 200s + counts confirmed by curl, not rendered output
+- Hero 3-up at desktop with sage hover and vertical dividers — does each stat read as a headline metric vs an equal-weight chip?
+- PullQuote `&ldquo;` placement — `-left-3 -top-6 md:-left-5 md:-top-8` is a guess; visually verify the glyph hangs above-left correctly and doesn't clip
+- FunnelImprovement bar lengths at 18 % vs 54 % — at narrow viewports the 18 % bar might be visually too small
+- PivotTimeline desktop connector line — does it appear unbroken between dots? Mine uses each li's internal flex-1 connector spanning to the right edge of the li, abutting the next li's dot. Should look continuous; visually verify
+- Card hover bg `sage-50` — subtle by design; confirm the hover state reads as a click affordance not noise
 
 ## Previous sessions
+
+**Session 2c — Home cards from frontmatter + card UX** (2026-05-18)
+
+- `lib/case-studies.ts` — `listFeaturedCaseStudies()` reads frontmatter from `content/work/*.mdx`, filters `featured && !draft`, sorts by `order`
+- `app/page.tsx` — async server component; Featured Work maps over the helper (hardcoded card data deleted)
+- `CaseStudyCard` redesigned with "Read case study →" CTA, arrow nudge, faint hover bg (later superseded by Session 2d's sage-stripe design)
+- `content/work/tjc.mdx`: title typo fixed (`"TJC:6 個月..."` → `"TJC: 6 個月..."`)
+- `content/work/nthu-ai-workflow.mdx`: stub with frontmatter + "Case study coming soon" body
 
 **Session 2b — TJC case study + MDX typography** (2026-05-17)
 
@@ -98,9 +122,10 @@ Not yet verified (Kimberly to confirm visually):
 Possible polish lanes (separately scoped, any can come before Session 3):
 
 - Image optimization (`next/image` with a dimension manifest, or a remark plugin to compute dims at build) — see Session 2b decisions
-- Hero metric typography refinement on TJC after visual review at 1440 px
+- Visual tweaks on Session 2d's new components after your eye review (PullQuote glyph offset, FunnelImprovement bar at 18 %, PivotTimeline desktop connector continuity)
 - Wire `draft: true` runtime filtering into `app/work/[slug]/page.tsx`'s `generateStaticParams` (currently only `_`-prefix filename excludes; `draft: true` only suppresses from the home listing)
 - Display `tags` somewhere (filter chips on `/work`, or a small line under the meta on case study hero)
+- Framer Motion entrance / scroll animations on case study sections (allowed by ADR 0002 — would need its own ADR before install)
 
 ## Out of scope (until further notice)
 
