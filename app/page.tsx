@@ -1,7 +1,10 @@
 import Link from "next/link";
 import CaseStudyCard from "@/components/case-study/CaseStudyCard";
+import { listFeaturedCaseStudies } from "@/lib/case-studies";
 
-export default function Home() {
+export default async function Home() {
+  const studies = await listFeaturedCaseStudies();
+
   return (
     <main className="mx-auto max-w-3xl px-6">
       <section className="py-24 md:py-32">
@@ -19,18 +22,15 @@ export default function Home() {
           Featured Work
         </h2>
         <div>
-          <CaseStudyCard
-            title="TJC: 6 個月從 0 跑到 NT$1.17M"
-            meta="Founder · GTM · Funnel Ops · 2024"
-            summary="建立 niche 健康服務,89 個付費用戶,trial-to-purchase 從 18% 拉到 54%。"
-            href="/work/tjc"
-          />
-          <CaseStudyCard
-            title="Productizing AI Workflows for a Student Org"
-            meta="Operations · AI Automation · 2023–2024"
-            summary="用 ChatGPT + Apps Script 重構社團 ops,文件時間 -60%,重複任務 -90%。"
-            href="/work/nthu-ai-workflow"
-          />
+          {studies.map((study) => (
+            <CaseStudyCard
+              key={study.slug}
+              title={study.title}
+              meta={study.meta}
+              summary={study.summary ?? ""}
+              href={`/work/${study.slug}`}
+            />
+          ))}
         </div>
       </section>
 
