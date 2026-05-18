@@ -3,25 +3,30 @@ interface StatProps {
   label: string;
   /**
    * `lg` (default) for inline single-stat callouts inside MDX bodies.
-   * `md` for compact stats laid out in a row (e.g. the hero 3-up grid).
+   * `md` for the hero 3-up row — bigger, semibold, with subtle sage hover.
    */
   size?: "lg" | "md";
 }
 
-const sizeClasses: Record<NonNullable<StatProps["size"]>, string> = {
-  lg: "text-5xl md:text-7xl",
-  md: "text-3xl sm:text-4xl md:text-5xl",
-};
+const sizeConfig = {
+  lg: { sizeClass: "text-5xl md:text-7xl", weightClass: "font-medium" },
+  md: { sizeClass: "text-5xl md:text-6xl", weightClass: "font-semibold" },
+} as const;
 
 export default function Stat({ value, label, size = "lg" }: StatProps) {
+  const { sizeClass, weightClass } = sizeConfig[size];
+  const isHero = size === "md";
+
   return (
-    <div className="flex flex-col">
+    <div className={isHero ? "group flex flex-col" : "flex flex-col"}>
       <span
-        className={`${sizeClasses[size]} font-medium leading-none tracking-tight tabular-nums text-foreground`}
+        className={`${sizeClass} ${weightClass} leading-none tracking-tight tabular-nums text-foreground${
+          isHero ? " transition-colors group-hover:text-sage-700" : ""
+        }`}
       >
         {value}
       </span>
-      <span className="mt-3 text-sm text-foreground-meta">{label}</span>
+      <span className="mt-2 text-sm text-neutral-500">{label}</span>
     </div>
   );
 }

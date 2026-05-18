@@ -45,14 +45,14 @@ export default function CaseStudyLayout({
           {frontmatter.title}
         </h1>
         {metrics.length > 0 && (
-          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-neutral-200">
             {metrics.slice(0, 3).map((metric) => (
-              <Stat
+              <div
                 key={`${metric.value}-${metric.label}`}
-                value={metric.value}
-                label={metric.label}
-                size="md"
-              />
+                className="sm:px-8 sm:first:pl-0 sm:last:pr-0"
+              >
+                <Stat value={metric.value} label={metric.label} size="md" />
+              </div>
             ))}
           </div>
         )}
