@@ -28,6 +28,12 @@ async function readCaseStudy(slug: string) {
     components: caseStudyMdxComponents,
     options: {
       parseFrontmatter: true,
+      // We author all MDX in this repo ourselves, so disable
+      // next-mdx-remote's default "removeJavaScriptExpressions"
+      // plugin — without this, JSX expression props like
+      // `<PivotTimeline steps={[...]} />` get silently stripped.
+      // blockDangerousJS still guards against dangerous calls.
+      blockJS: false,
       mdxOptions: {
         remarkPlugins: [remarkGfm],
       },
