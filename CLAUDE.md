@@ -40,13 +40,13 @@ Do not introduce new libraries without an ADR. Especially watch: animation libra
 ## Visual principles
 
 - White (`#ffffff`) bg. Body text `#0a0a0a`, secondary `#525252`, meta `#a3a3a3`.
-- **No accent color.** Hierarchy comes from type, weight, and whitespace.
+- **One accent color: sage green** (`sage-500` `#6B8E70`). Use sparingly — card stripes, chart highlights, pull quote marks, hover emphasis. Primary visual hierarchy still comes from type, weight, and whitespace.
 - Generous whitespace. If a section feels too empty, leave it.
 - Subtle hover states only (opacity / underline). No bouncy transitions.
 - Inter for all text. Tabular numerals for stats.
 - Mobile single column. Desktop max-width ~768–896px for text-forward layout.
 
-**Never:** Apple-blue `#0071e3` (cheap clone signal), gradients, stock illustrations, emoji as design elements.
+**Never:** gradients, stock illustrations, emoji as design elements.
 
 ## Decision protocol
 
@@ -89,7 +89,7 @@ Without explicit Kimberly approval, do not work on:
 - English content (folder structure may anticipate it; content does not exist yet)
 - Blog routes
 - Dark mode
-- Custom animations beyond Tailwind transitions
+- Custom animations beyond Tailwind transitions and Framer Motion (Framer Motion not installed yet; do not install without ADR. Tailwind `transition-` utilities are fine for hover states, arrow nudges, bg shifts.)
 - Contact form with backend (use `mailto:` link only)
 - CMS integration (Notion, Sanity, etc.)
 - Authentication, database, comments, RSS
