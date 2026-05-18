@@ -32,6 +32,15 @@ order: 1
 
 ## The Pivot(Week 1–4)
 
+<PivotTimeline
+  steps={[
+    { label: "Week 1–2", title: "原始 thesis", brief: "運動修復 for 健身族" },
+    { label: "Week 3", title: "Diagnose", brief: "信任品診斷,跨 4 地點測試", accent: true },
+    { label: "Week 4", title: "Redesign", brief: "99 元 × 15 分鐘現場體驗", accent: true },
+    { label: "Outcome", title: "Pivot 完成", brief: "ICP 收斂到 30-45 科技業" }
+  ]}
+/>
+
 ### Week 1–2:原始 thesis
 
 招募身邊朋友與網友當體驗者,地點隨需求租工作室。回饋 OK 但訊號模糊 — 說「不錯」的多,主動 push 我們繼續服務或介紹朋友的少。
@@ -55,6 +64,10 @@ order: 1
 Pattern 浮出來了:客人問的不是「我想要運動修復」,是「**我怎麼確認你們是不是來騙的**」。
 
 這是一個**信任品(trust good)**:客人在 pre-purchase 階段無法評估品質,所以詢問再多也不會 convert。
+
+<PullQuote>
+  信任品的 conversion bottleneck 是 trust,不是 price。
+</PullQuote>
 
 ### Week 4:Redesign entry experience,不是 cut price
 
@@ -84,6 +97,13 @@ ICP 一旦清晰,所有後續的訊息、定價、channel 設計、retention 策
 
 ### 1. Funnel:trial-to-purchase 18% → 54%
 
+<FunnelImprovement
+  before={{ value: 18, label: "Before pivot" }}
+  after={{ value: 54, label: "After pivot" }}
+  metric="Trial-to-purchase rate"
+  delta="+36pp"
+/>
+
 我把整條客戶旅程拆成 **10 個 stage、41 個 touchpoint**,建立一份持續更新的 customer journey map — 每個 touchpoint 紀錄客戶行為、心理、情緒、痛點、機會點、我方行動、自動化工具、KPI、current data、optimization 方向。
 
 ![10-stage customer journey map showing customer behavior, emotions, and optimization points across 41 touchpoints](/images/tjc/journey-map.png)
@@ -112,6 +132,10 @@ ICP 清晰後,referral 變成最高品質的 lead 來源。我設計了**雙向�
 ![Zapier automation flow connecting LINE bookings to Google Sheets and downstream ops actions](/images/tjc/automation-flow.png)
 
 從 18 hr/週 砍到 10 min/週(98% efficiency gain)。省下來的時間全部 reinvest 在 high-touch 客戶溝通與新通路測試。
+
+<PullQuote>
+  付費 ≠ 使用。Retention 從 sales close 那一刻開始設計。
+</PullQuote>
 
 ## The non-obvious friction:付了,但沒預約
 
@@ -152,6 +176,11 @@ NT$1.17M 之後我們撞到一個 structural constraint:**revenue = 按摩師 ho
 2. **Scale 教練 supply**:招募 + 培訓按摩師,擴大服務地點與 capacity
 
 兩條路 trade-off 不同:(1) 是 product transformation,從服務業變內容業;(2) 是 ops scaling,繼續服務業但攻 unit economics。我們在同時測。
+
+<PullQuote>
+  我以為的 ICP,不是市場願意付錢的 ICP。
+  Signal 跟 thesis 衝突時,我的工作是測試,不是捍衛。
+</PullQuote>
 
 ## Insights
 
