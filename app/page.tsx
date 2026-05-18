@@ -21,7 +21,7 @@ export default async function Home() {
         <h2 className="mb-2 text-xs uppercase tracking-wide text-foreground-meta">
           Featured Work
         </h2>
-        <div>
+        <div className="space-y-4">
           {studies.map((study) => (
             <CaseStudyCard
               key={study.slug}

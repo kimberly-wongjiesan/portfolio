@@ -16,22 +16,22 @@ export default function CaseStudyCard({
   return (
     <Link
       href={href}
-      className="group -mx-4 block rounded-lg border-t border-foreground/10 px-4 py-10 transition-colors hover:bg-neutral-50/60"
+      className="group block rounded-lg border border-l-[3px] border-neutral-200 border-l-sage-500 bg-white p-5 transition-colors hover:border-l-sage-700 hover:bg-sage-50 sm:p-6"
     >
-      <h3 className="mb-3 text-xl font-medium text-foreground md:text-2xl">
-        {title}
-      </h3>
-      <p className="mb-4 text-xs uppercase tracking-wide text-foreground-meta">
+      <p className="mb-3 text-xs uppercase tracking-wide text-foreground-meta">
         {meta}
       </p>
-      <p className="mb-8 text-base leading-relaxed text-foreground-secondary">
+      <h3 className="mb-3 text-xl font-medium text-foreground underline-offset-4 group-hover:underline md:text-2xl">
+        {title}
+      </h3>
+      <p className="mb-6 text-base leading-relaxed text-foreground-secondary">
         {summary}
       </p>
-      <span className="inline-flex items-center gap-1 text-sm text-foreground-secondary transition-colors group-hover:text-foreground">
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground">
         Read case study
         <span
           aria-hidden="true"
-          className="inline-block transition-transform group-hover:translate-x-0.5"
+          className="inline-block transition-transform group-hover:translate-x-1"
         >
           →
         </span>
