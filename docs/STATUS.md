@@ -4,72 +4,72 @@ Current sprint. Updated at end of every Claude Code session.
 
 ## Now
 
-**Session 2b — TJC case study + MDX typography** (2026-05-17, complete)
+**Session 2c — Home cards from frontmatter + card UX** (2026-05-18, complete)
 
 Shipped:
 
-- `content/work/tjc.mdx` — full TJC case study. 11 sections, 3 hero metrics, 3 inline images, 1 GFM table, 2 blockquotes, ~1,400 字
-- `public/image/` → `public/images/` directory rename (singular → plural). Matches MDX paths in `/images/tjc/...` and follows Next.js convention
-- 3 images integrated and serving 200: `journey-map.png`, `automation-flow.png`, `revenue-chart.png`
-- Schema extended (breaks Session 2a's single-`hero` shape):
-  - `heroMetrics: Array<{ value, label }>` replaces `hero: { number, label }` — up to 3 stats in a responsive grid above the body
-  - `tags: string[]` added (stored, not yet rendered — for future `/work` filtering)
-  - `featured: boolean` added (stored, not yet consumed)
-  - `slug?: string` added (optional; usually redundant with filename, kept for self-documentation)
-  - `date` and `draft` already optional
-- `components/case-study/Stat.tsx` — added `size?: "lg" | "md"` prop. `lg` is the default for inline use inside MDX bodies; `md` is the compact variant used for the 3-up hero grid
-- `components/case-study/CaseStudyLayout.tsx` — renders `heroMetrics` as a responsive grid (`grid-cols-1 sm:grid-cols-3 gap-10 sm:gap-8`), slices to 3 max
-- `components/case-study/mdxComponents.tsx` (new) — single source for typography overrides used by `compileMDX`. Styles h2/h3/p/ul/ol/li/strong/em/a/blockquote/hr/code/table/thead/tbody/tr/th/td/img to maintain Apple-minimal aesthetic without `@tailwindcss/typography`
-- `remark-gfm` installed and wired through `compileMDX`'s `mdxOptions.remarkPlugins` — required for the outcomes table (`| col | col |` GFM syntax) to compile
-- `docs/templates/case-study-frontmatter.md` rewritten: documents the array shape, removes the old singular `hero`, adds `tags` / `featured` / `slug`
-- Verified end-to-end:
-  - `npm run lint` clean
-  - `npm run build` clean, `/work/tjc` pre-rendered as SSG
-  - `/work/tjc` returns 200 (~59 KB HTML)
-  - 3 hero `<Stat>` values present with `md` sizing + `tabular-nums`
-  - 10× `<h2>`, 6× `<h3>` correctly classed
-  - Blockquote 1 (customer quotes) renders as 3 separate `<p>` inside one `<blockquote>` (added blank `>` separators to MDX)
-  - GFM table renders with horizontal rules only (no vertical borders): 1 header row + 7 body rows
-  - All 3 images return 200 at `/images/tjc/*.png`
-  - Home page card link `href="/work/tjc"` no longer 404s — lands on the case study
+- `lib/case-studies.ts` — new helper. `listFeaturedCaseStudies()` scans `content/work/*.mdx` (skips `_`-prefix), reads frontmatter via `compileMDX({ parseFrontmatter: true })`, filters `featured === true && !draft`, sorts by `order` ascending. Returns typed `CaseStudySummary[]` (every `CaseStudyFrontmatter` field plus `slug`)
+- `app/page.tsx` — Home is now an async server component. Featured Work section maps over `listFeaturedCaseStudies()`. Hardcoded card data deleted. Hero and About teaser unchanged
+- `components/case-study/CaseStudyCard.tsx` redesigned:
+  - "Read case study →" CTA at bottom (`text-sm`, `foreground-secondary` default → `foreground` on hover)
+  - Right arrow translates `group-hover:translate-x-0.5` (2 px nudge)
+  - Whole-card hover bg: `-mx-4 px-4 rounded-lg hover:bg-neutral-50/60` — bg extends 16 px past content edge so it reads as a wrapping affordance, not a tight rectangle
+  - Title underline-on-hover removed (single hover signal: bg + arrow)
+  - Border-t separator retained
+- `content/work/tjc.mdx`:
+  - `title` typo fixed: `"TJC:6 個月..."` → `"TJC: 6 個月..."` (space after colon). Home card + case study hero both auto-update via frontmatter
+- `content/work/nthu-ai-workflow.mdx` (new stub):
+  - Frontmatter only — `meta: "Operations · 2023–2024"`, `summary` preserved from previous hardcoded home card, `tags: ["AI Automation", "Operations", "Process Design"]`, `featured: true`, `order: 2`
+  - Body: `_Case study coming soon._`
+  - Allows the home page to render dynamically without a "missing data" code path
 
-Two minor body adjustments from the spec-provided MDX:
+Verified:
 
-1. **Blockquote separators**: the original 3-line customer quote block (no blank `>` between lines) would have collapsed into a single `<p>`. Added blank `>` lines between the three quotes so each renders as its own `<p>` inside one `<blockquote>`. Voice and ordering preserved.
-2. **Revenue chart placement**: inserted `![Revenue trajectory chart ...](/images/tjc/revenue-chart.png)` immediately after the `## Outcome(6 個月)` heading, per Session 2b spec's "A revenue/growth chart → at the start of the Outcome section".
+- `npm run lint` clean
+- `npm run build` clean — `/work/[slug]` now pre-renders both `tjc` and `nthu-ai-workflow`
+- Home renders both cards from frontmatter (curl-verified):
+  - TJC title: `TJC: 6 個月從 0 跑到 NT$1.17M` ✓ (space present)
+  - TJC meta: `Co-founder · P&L Owner · 2024` ✓ (matches case study hero exactly)
+  - NTHU title: `Productizing AI Workflows for a Student Org` ✓
+  - NTHU meta: `Operations · 2023–2024` ✓
+- Both cards carry CTA, hover bg class, arrow translate class, `rounded-lg`
+- Card hrefs route correctly: `/work/tjc` and `/work/nthu-ai-workflow` both 200
+- `/work/nthu-ai-workflow` stub renders title + "Case study coming soon" body without errors (hero metrics block omitted gracefully — `CaseStudyLayout` already conditional on `metrics.length > 0`)
 
-No other images existed in `public/images/tjc/`. `line-booking.png`, `testimonial-*.png`, `growth-chart.png` mentioned as possibilities in the spec are not present — nothing to integrate or skip.
+Skipped (out of Session 2c scope):
 
-Skipped (out of Session 2b scope):
-
-- Second case study (`content/work/nthu-ai-workflow.mdx`) — Session 3
-- Home page Featured Work card frontmatter integration (still hardcoded; one known consequence — see below) — Session 2c candidate
-- `/work` index page — Session 3+ once we have 2+ studies
-- Image optimization via `next/image` — would require per-image dimension metadata; deferred. Current `<img>` works but no automatic optimization (file-level `eslint-disable` comment documents the deliberate trade-off in `mdxComponents.tsx`)
-- `draft: true` runtime filtering still not wired — `_`-prefix filename remains the only build exclusion
-- Frontmatter runtime validation (Zod or similar) — still type-only
+- NTHU case study content — Session 3
+- `/work` index page — Session 3+
+- Tags display on home card or case study page — schema stores them, no view yet
+- Hero metric typography refinement — separate polish session
+- Filtering / sorting UI — beyond MVP
 
 Decisions to review:
 
-- **Schema extension over schema rename.** Session 2b spec invited me to pick (b) — transform frontmatter to match existing schema. But the existing schema only supported one hero stat, and the new MDX has three. Compressing three into one would lose data. Resolution: extended the schema (`heroMetrics` array, plus `tags`/`featured`/`slug`) and transformed the frontmatter keys to match. Cleaner long-term; layout and doc both reflect the new shape.
-- **`meta` is built from `role` + `period`, dropping `tags` from the visible meta line.** User MDX provided `role: "Co-founder · P&L Owner"`, `period: "2024"`, `tags: ["0→1", "GTM", "Funnel Optimization", "Automation"]`. Concat'd all seven items into the meta would be 50+ chars of uppercase text — too long for the hero. Took role + period only (`"Co-founder · P&L Owner · 2024"`), kept `tags` as a structured field for future rendering elsewhere (filter chips on `/work`, etc.).
-- **Title preserved verbatim**: `"TJC:6 個月..."` (ASCII colon, no space after). The home page card uses `"TJC: 6 個月..."` (colon + space). They do not match. I did not edit either since the home card is hardcoded out-of-scope and your provided MDX is the source of truth for the case study page. Resolve when home card moves to frontmatter consumption in Session 2c.
-- **`meta` mismatch with home card**: case study hero shows `"Co-founder · P&L Owner · 2024"`; home card shows `"Founder · GTM · Funnel Ops · 2024"`. Will sync in Session 2c.
-- **MDX typography lives in `components/case-study/mdxComponents.tsx`**, not in the root `mdx-components.tsx`. Reason: root `mdx-components.tsx` only applies to `@next/mdx` file-based MDX; `next-mdx-remote`'s `compileMDX` reads components from its own option. Co-locating the typography map next to the layout component keeps case-study presentation self-contained
-- **No `@tailwindcss/typography` plugin.** CLAUDE.md forbids new libraries without an ADR, and the per-element overrides in `mdxComponents.tsx` are tighter / more on-brand than `prose` defaults would be. If we ever need this for blog content, consider adding via ADR
-- **`remark-gfm` added.** New dep, but unavoidable for the outcomes table (and future tables / strikethroughs / autolinks). The MDX spec itself does not enable GFM by default
-- **Plain `<img>` over `next/image`.** Documented inline in `mdxComponents.tsx` as a deliberate trade-off — using `next/image` would require width/height for each image (or a custom remark plugin to compute them). Acceptable for first content ship; image optimization is a discrete future task
-- **`mt-20` on every `<h2>`** creates strong section breaks. Visually airy on desktop; may feel slightly heavy on mobile (`text-3xl`). Worth a visual gut-check at 375 px
+- **`meta` for NTHU stub: `"Operations · 2023–2024"`.** Following the spec's `role · period` rule strictly. The previous hardcoded display was `"Operations · AI Automation · 2023–2024"` (mixed role + tag). "AI Automation" moved to `tags` instead, per spec ("do not concat tags into the meta"). **Caveat:** "Operations" is my guess at your role title — change one word in the stub frontmatter to your real title (e.g. "Operations Lead", "AI Lead") whenever you author the real case study. The home card will auto-update.
+- **TJC `meta` left as `"Co-founder · P&L Owner · 2024"`.** Spec offered the chance to expand to "Co-founder · GTM · Funnel Ops" — I kept the original. "Co-founder · P&L Owner" already signals ownership; GTM and Funnel Ops show up in the body section headings. Flag if you want the expansion
+- **Helper uses `compileMDX` for frontmatter-only listing.** Wasteful (also compiles MDX body, then discards). For 2 files at build time this is negligible (~100 ms). Alternative was adding `gray-matter` as a dep — rejected because CLAUDE.md gates new libs behind ADRs and the perf benefit is invisible at our scale. Revisit if we ever hit ~20+ case studies
+- **Hover bg `-mx-4 px-4`** extends the card 16 px past content edges. On mobile (375 px content column ≈ 327 px) the bg extends almost to page edges but doesn't touch them. If it feels too wide on mobile, drop to `-mx-3 px-3` (12 px) or `-mx-2 px-2` (8 px)
+- **`bg-neutral-50/60`** is `#fafafa` at 60 % alpha. The 40 % alternative (`bg-neutral-50/40`) is even fainter — switch one digit if 60 reads as too strong
+- **Stub uses `_Case study coming soon._`** (italic via markdown underscores) — minimal but renders through the typography overrides as `<em>`. If you want it less prominent visually, add `draft: true` to the stub frontmatter — currently `draft: true` does **not** affect build inclusion (the runtime filter only checks `featured && !draft` in the home listing helper, not in route generation). Drafts would still get a public URL via `generateStaticParams`. Flag if you want me to wire `draft` filtering into the route too
 
 Not yet verified (Kimberly to confirm visually):
 
-- The full TJC page at 375 / 768 / 1440 in a browser. I verified DOM structure, image 200s, and class application, but did not view rendered output
-- Hero 3-up Stats — do they read as "headline metrics" or as a row of equal-weight tags? `text-3xl sm:text-4xl md:text-5xl` is the chosen size — tweak to taller if they feel small at 1440
-- Blockquote spacing — the `[&>p]:my-2` arbitrary variant collapses paragraphs inside blockquotes; verify it doesn't squash the customer quotes too tight
-- Table at 375 px — `-mx-6 overflow-x-auto px-6` wrapper allows horizontal scroll past the column padding, but content might still feel cramped on the smallest viewport
-- Image aspect ratios — three PNGs render full-width with `w-full rounded-sm`. Anything portrait-oriented would feel oversized; the three TJC images are landscape so should be fine
+- Card hover at 375 / 768 / 1440 — does the faint bg shift feel like a click affordance or just noise?
+- Arrow nudge (2 px) — barely-perceptible by design. Confirm it reads as motion, not as a glitch
+- Stub page `/work/nthu-ai-workflow` — hero with no metrics + a single italic line of body. The page is functional but visually minimal. Acceptable as placeholder
+- Card meta line in `tabular-nums` — year digits should align consistently across both cards
 
 ## Previous sessions
+
+**Session 2b — TJC case study + MDX typography** (2026-05-17)
+
+- Shipped `content/work/tjc.mdx` — 11-section case study, 3 hero metrics, 3 images (`journey-map`, `automation-flow`, `revenue-chart`), 1 GFM outcomes table, 2 blockquotes
+- `public/image/` → `public/images/` directory rename
+- Schema extended: `heroMetrics: Array<{value,label}>` (replaces singular `hero`), plus `tags`, `featured`, `slug` optional. `Stat` gains `size: "lg" | "md"`. `CaseStudyLayout` renders responsive 3-up hero grid
+- `components/case-study/mdxComponents.tsx` (new): per-element typography overrides for MDX bodies (h2/h3/p/ul/ol/li/strong/em/a/blockquote/hr/code/table/thead/tbody/tr/th/td/img). No `@tailwindcss/typography`
+- `remark-gfm` installed and wired through `compileMDX.mdxOptions.remarkPlugins` (needed for the outcomes table)
+- Minor body edits: blockquote separators for 3 customer quotes; `revenue-chart.png` inserted at head of Outcome section
 
 **Session 2a — Case study MDX pipeline + 404** (2026-05-14)
 
@@ -88,17 +88,19 @@ Not yet verified (Kimberly to confirm visually):
 
 ## Next
 
-**Session 2c (proposed) — Home page Featured Work card sync + small polish**
-
-- Refactor home page Featured Work cards to read frontmatter from `content/work/*.mdx` instead of hardcoded copy (resolves the meta / title inconsistencies flagged above)
-- Optionally: tiny typography polish on TJC after visual review
-- Optionally: image optimization story (next/image with dimension manifest, or remark plugin)
-
 **Session 3 (proposed) — Second case study (NTHU AI workflow)**
 
-- Author `content/work/nthu-ai-workflow.mdx` following the now-locked template
+- Author `content/work/nthu-ai-workflow.mdx` body following the now-locked template (replacing the current "_Case study coming soon._" stub)
 - First test of whether the structural template generalizes (TL;DR / Context / Approach / Outcomes / Lessons) outside TJC's specific shape
-- Once two studies exist: build `/work` index page
+- Update the NTHU `meta` field with your real role title (currently a provisional `"Operations · 2023–2024"`). Home card will auto-update from frontmatter
+- Once two real studies exist: build `/work` index page
+
+Possible polish lanes (separately scoped, any can come before Session 3):
+
+- Image optimization (`next/image` with a dimension manifest, or a remark plugin to compute dims at build) — see Session 2b decisions
+- Hero metric typography refinement on TJC after visual review at 1440 px
+- Wire `draft: true` runtime filtering into `app/work/[slug]/page.tsx`'s `generateStaticParams` (currently only `_`-prefix filename excludes; `draft: true` only suppresses from the home listing)
+- Display `tags` somewhere (filter chips on `/work`, or a small line under the meta on case study hero)
 
 ## Out of scope (until further notice)
 
