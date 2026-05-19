@@ -1,12 +1,183 @@
 ---
 title: "Productizing AI Workflows for a Student Org"
 slug: "nthu-ai-workflow"
-meta: "Operations · 2023–2024"
-summary: "用 ChatGPT + Apps Script 重構社團 ops,文件時間 -60%,重複任務 -90%。"
-tags: ["AI Automation", "Operations", "Process Design"]
+meta: "VP · Operations & Automation · 2023–2024"
+summary: "副社長視角:用 AI 系統性解決 leadership attention 被 admin work 吃掉的問題,讓部長把腦力留給 substance。"
+tags: ["AI Automation", "Operations", "Process Design", "Leadership"]
+heroMetrics:
+  - value: "6 → 2"
+    label: "Registration steps after automation"
+  - value: "220+"
+    label: "Alumni records scraped"
+  - value: "8"
+    label: "Corp pitchings supported (incl. BCG)"
 featured: true
 date: "2024-06-30"
 order: 2
 ---
 
-_Case study coming soon._
+## TL;DR
+
+- **NTHU MBA 顧問管理社團副社長**,帶領公關行銷部,跨 17 個 enterprise partner accounts(含 McKinsey / BCG / L'Oréal)
+- **核心 thesis**:社團 leadership 的隱性問題是 attention 被 admin grunt work 吃光,不是時間不夠。我用 AI 自學自動化 + 設計 templated workflow,**重新分配 leadership 的 cognitive capacity**
+- **3 個 sub-systems shipped + 全社團跨部門採用 + 畢業後系統仍在運作**(下屆副社長 testimonial 為證)
+
+## Context
+
+NTHU MBA Consulting Management Club 是學術性社團,我接手副社長時,社團已經跑到第 4 屆、累積 300+ 社員、17 個企業合作 partnership(McKinsey、BCG、L'Oréal 等)。
+
+社團每年舉辦多場大型活動,並持續跟外部高 stake partner 接洽。我接手後第一個月觀察到兩個交織的問題。
+
+## The two problems I saw
+
+**問題 1:Cross-department quality variance — partner perception risk**
+
+社團跟 McKinsey、BCG 這類公司洽談時,每個部門產出品質如果不一致,**partner 對社團的 perception 直接受影響**。對外是學術社團,對方是 top-tier consultancy — 我們的下限決定 partner 對我們上限的想像。
+
+**問題 2:Leadership attention 在被消耗 — 隱性 commitment 流失**
+
+部長們花太多時間在重複的 admin grunt work,**真正需要思考的判斷反而沒精力做**。
+
+我擔心的不只是 ops 效率,是 commitment 損耗:
+- 幹部覺得自己一直在做沒成長曲線的 task → engagement 下降
+- Leadership attention 不足 → 我的 review 變成在補洞,不是在 calibrate substance
+
+## My framework: 3 個 question 才系統化
+
+<PullQuote>
+自動化的對象不是「能省時間的事」,
+是「重複 + 無學習曲線 + critical 的事」。
+時間是 dimension,不是判準。
+</PullQuote>
+
+三題全 yes 才進候選清單:
+
+1. **「不做不行」嗎?**(ops critical)
+2. **「沒學習曲線」嗎?**(每次做不會變更聰明)
+3. **「會一直發生」嗎?**(reuse ROI 高)
+
+基於這個 framework,我同步建了 3 個 sub-system。
+
+## System 1: Activity template library
+
+**Trigger:** 多部門產出品質不一,我審不過來,也擔心 partner perception。
+
+我建了一組跨活動類型的 Google Sheet template library — 不同活動類型(企業合作、自主舉辦、alumni event 等)各有專屬 template,每個 template 涵蓋:
+
+- 時程規劃
+- Rundown
+- **風險管理**(活動前 / 中 / 後可能出狀況的場景 + 應對)
+- 報名者名單管理(後面 System 2 自動化會接進來)
+- 宣傳管道規劃
+
+兩個 design intent:
+
+**1. 保底 — 對外不能被看穿**
+
+McKinsey、BCG 在意品質。Template 把每個部門的下限提到 acceptable line,partner perception 不被偶發的低品質拖累。
+
+**2. Leverage — Leader 不用 review basics**
+
+Template 把基礎內容處理掉,我可以把 review attention 留給 substance(positioning、strategy、creative)。
+
+<PullQuote>
+Template 不是 laziness,是 attention reallocation。
+把基礎內容 commoditize,讓 leadership 有精力 review substance。
+</PullQuote>
+
+## System 2: Event registration automation
+
+**Trigger:** 90 人企業參訪。報名管理流程把整個部門吃掉。
+
+原本流程 6 步驟,**每步驟都人工**:
+
+1. 確認第一批正取者
+2. 寄信告知正取 + 繳費資訊 + 期限
+3. 正取者回覆「確認 + 匯款後 5 碼」
+4. 幹部留意信箱,把後 5 碼填入 Sheet + 核對是否真實繳交 + 改狀態
+5. 回覆「確認收到匯款 + 名額確認」
+6. 期限過,計算備取,重複步驟 2-5
+
+旁白:**步驟 3、5 是我自己加進來的**,不是社團 SOP。
+- **保證金機制(步驟 3)**:防止臨時不來,保護企業 KPI + 等候名單體驗
+- **雙向確認回覆(步驟 5)**:關閉 user 焦慮 loop
+
+UX 設計上是 win,但 ops overhead 翻倍。
+
+**自動化後:**
+- ✅ 步驟 1、5 自動化:GAS 解析 email 內容 → 自動寫進 Sheet → 打勾後自動觸發回覆
+- ❌ 步驟 2、4、6 維持手動
+
+<PullQuote>
+我刻意沒自動化銀行核對 — 涉錢,judgment-sensitive。
+Knowing what NOT to automate 跟 knowing what to automate 同樣重要。
+</PullQuote>
+
+**ChatGPT 在這裡的角色是 tutor 不是 generator** — 它教我 step-by-step 怎麼自己設定 GAS,不是直接生成 code。**我獲得 transferable skill**,下一個 use case 可以自己處理。
+
+System adoption:**整個社團跨部門使用**。
+
+## System 3: Alumni LinkedIn scraper
+
+**Trigger:** 社團累積 300+ alumni,但沒有結構化追蹤 employment status。每次企業 pitching、alumni event sourcing、coffee chat 規劃都要手動翻 LinkedIn。
+
+我**用 AI-as-tutor 從零學 Python**,做 LinkedIn scraper,自動 pull alumni current employment data → 結構化 Sheet。
+
+**Results:**
+- 220+ alumni records 結構化
+- 支援 **8 次企業 pitching**,包含與 **BCG HR** 的 pitch — HR 明確表示「**這個 alumni 就業分布資料是我們需要的**」
+- Scraper 半年跑一次就夠 — **不過度設計成 real-time**
+
+<PullQuote>
+Productize 不一定要 real-time / scalable / sophisticated。
+有時候對的設計是「半年跑一次,manual triggered,structured output」。
+</PullQuote>
+
+## What I deliberately did NOT do
+
+- ❌ **沒自動化銀行核對**:涉錢、judgment-sensitive
+- ❌ **沒自動化初選 / 備取選擇**:context-aware decision
+- ❌ **沒做 ML 預測 / recommend system**:過度 engineering,KISS 更穩
+- ❌ **Scraper 沒做 real-time**:semi-annual 足夠,complexity 不 warranted
+
+## Adoption — actively driven, not passively shared
+
+System adoption 不是發 email 給大家然後等他們用。是 actively driven:
+
+1. **先跟社長 + 其他副社長 align**(top-down buy-in)
+2. **全幹會 walkthrough** — 不只介紹「有什麼工具」,是說明「**為什麼這樣設計**」,讓部長理解 framework 本身
+3. **Template 開放權限**讓每個部門 fork、加 column、調 SOP
+
+**結果:** 整個社團跨部門採用。**一年後我畢業離開,下一屆副社長在他們的 kickoff 結束後主動傳訊息給我**:
+
+<PullQuote attribution="下屆副社長,2025 年 7 月">
+梓善你的模板真的好好用!後人乘涼!! 學術部的孩子也有乘到涼....
+大家都有很清晰的框架,也能在開會前就很清楚的說出想要做的事。
+</PullQuote>
+
+對我來說這比任何 efficiency metric 都重要 — **institutional memory persistence 是 productize 的最終 signal**。
+
+## Outcome
+
+| Metric | Value |
+|---|---|
+| Activity templates | 5+ 類型 × 5+ sections each |
+| Cross-department adoption | 全社團多部門使用 |
+| Cross-cohort persistence | 下一屆仍在使用 + 主動致謝 testimonial |
+| Alumni records | 220+ 結構化 |
+| Corp pitchings supported | 8 次(含 BCG HR validation) |
+| Event registration manual steps | 6 → 2 |
+
+**Note on measurement:** 沒有做嚴格的 before/after timing measurement — 當時是 student org context,priority 是 ship + adoption,不是 measurement rigor。所以這裡列的是 **artifact-level outcomes**,不是 efficiency percentage。
+
+## Insights
+
+從 NTHU 我內化了 4 件事,會帶到下一個 project:
+
+1. **自動化的對象不是「能省時間的事」**,是「重複 + 無學習曲線 + critical 的事」。時間是 by-product,不是 criterion。
+
+2. **Leadership 的 attention 是稀缺資源**。把廢 task 系統化 = 保護組織的 collective cognitive capacity。Template 不是 laziness,是 attention reallocation。
+
+3. **AI-as-tutor 比 AI-as-generator 更值得投資**。學會自己設定 GAS、自己寫 Python crawler,讓我累積 transferable 能力。下一個 automation use case 不用從頭學。
+
+4. **Cross-cohort persistence 才是真 adoption signal**。如果系統撐過你的離開 — 而且下屆 leader 主動回頭致謝 — 你才是真的 productized,不只是 ship 了個 personal hack。
